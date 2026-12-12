@@ -106,6 +106,22 @@ sealed class FMODReverbEffect : VAReverbEffect
     }
 
     // Like EFX's reverb pan: the direction (+X right, +Z forward) is where the reverb comes from, and the length (0-1) how focused it is there. The PAN DSP is only added once a pan is set, so the listener's effect never has one
+    // The PAN DSP's pan mode, 2D stereo mode, 2D direction and 2D extent, read back from FMOD, or empty before it's panned. For tests
+    internal float[] PanParams
+    {
+        get
+        {
+            if (!pan.hasHandle() || !backend.IsInitialised)
+                return [];
+
+            backend.Check(pan.getParameterInt((int)FMOD.DSP_PAN.MODE, out int mode), "DSP::getParameterInt");
+            backend.Check(pan.getParameterInt((int)FMOD.DSP_PAN._2D_STEREO_MODE, out int stereoMode), "DSP::getParameterInt");
+            backend.Check(pan.getParameterFloat((int)FMOD.DSP_PAN._2D_DIRECTION, out float direction), "DSP::getParameterFloat");
+            backend.Check(pan.getParameterFloat((int)FMOD.DSP_PAN._2D_EXTENT, out float extent), "DSP::getParameterFloat");
+            return [mode, stereoMode, direction, extent];
+        }
+    }
+
     void SetPan(Vector3 direction)
     {
         if (direction == lastPan)
@@ -125,6 +141,10 @@ sealed class FMODReverbEffect : VAReverbEffect
                 pan.clearHandle();
                 return;
             }
+
+            // Must set these for directional reverb to work, as the default discrete stereo mode ignores direction
+            backend.Check(pan.setParameterInt((int)FMOD.DSP_PAN.MODE, (int)FMOD.DSP_PAN_MODE_TYPE.SURROUND), "DSP::setParameterInt");
+            backend.Check(pan.setParameterInt((int)FMOD.DSP_PAN._2D_STEREO_MODE, (int)FMOD.DSP_PAN_2D_STEREO_MODE_TYPE.DISTRIBUTED), "DSP::setParameterInt");
         }
 
         float focus = Math.Clamp(new Vector2(direction.X, direction.Z).Length(), 0, 1);
