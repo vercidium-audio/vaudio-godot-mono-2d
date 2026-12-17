@@ -44,13 +44,13 @@ public sealed partial class FMODBackend
 
     void SelectDriver(FMOD.System system)
     {
-        if (string.IsNullOrEmpty(_outputDeviceName))
-        {
-            Check(system.setDriver(0), "System::setDriver");
-            return;
-        }
+        string[] names = GetDriverNames(system);
 
-        int index = Array.IndexOf(GetDriverNames(system), _outputDeviceName);
+        // With no output devices, setDriver(0) is an invalid parameter, so FMOD keeps its own default
+        if (names.Length == 0)
+            return;
+
+        int index = string.IsNullOrEmpty(_outputDeviceName) ? 0 : Array.IndexOf(names, _outputDeviceName);
 
         if (index < 0)
         {
