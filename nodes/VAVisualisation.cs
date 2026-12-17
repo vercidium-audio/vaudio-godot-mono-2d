@@ -102,6 +102,17 @@ public partial class VAVisualisation : Node2D
         SetProcess(true);
     }
 
+    public override void _Notification(int what)
+    {
+        if (what != NotificationPredelete)
+            return;
+
+        shaderMaterial?.Dispose();
+        multimesh?.Dispose();
+        shaderMaterial = null;
+        multimesh = null;
+    }
+
     public override void _Process(double delta)
     {
         shaderMaterial?.SetShaderParameter("current_time", Time.GetTicksMsec() / 1000.0);
@@ -230,7 +241,7 @@ public partial class VAVisualisation : Node2D
         Vector3 bottom = new(0, -1, 0);
         Vector3 left = new(-1, 0, 0);
 
-        var st = new SurfaceTool();
+        using var st = new SurfaceTool();
         st.Begin(Mesh.PrimitiveType.Triangles);
 
         st.AddVertex(top);
@@ -246,7 +257,9 @@ public partial class VAVisualisation : Node2D
 
     void CreateMultimesh()
     {
-        var shader = new Shader { Code = ShaderCode };
+        // Godot keeps its own references, so the C# wrappers are disposed now rather than left for the GC, which may not have run when Godot checks for leaks at exit
+        using var shader = new Shader { Code = ShaderCode };
+        using var mesh = BuildDiamondMesh();
 
         shaderMaterial = new ShaderMaterial { Shader = shader };
         ApplyShaderUniforms();
@@ -255,7 +268,7 @@ public partial class VAVisualisation : Node2D
         {
             TransformFormat = MultiMesh.TransformFormatEnum.Transform2D,
             UseCustomData = true,
-            Mesh = BuildDiamondMesh(),
+            Mesh = mesh,
             InstanceCount = RequiredInstanceCount(),
             VisibleInstanceCount = 0,
         };
