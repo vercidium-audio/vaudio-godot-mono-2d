@@ -48,6 +48,9 @@ public abstract class VAVoice : IDisposable
     // The EQ crossovers: muffling low, muffling high, send low, send high (-1 for an EQ the voice doesn't have), or empty when the backend doesn't report them. For tests
     internal virtual float[] EQCrossovers => [];
 
+    // The reverb effect's pan as the backend applied it: pan mode, 2D stereo mode, direction and extent in degrees, or empty when the effect isn't panned or the backend doesn't report it. For tests
+    internal virtual float[] ReverbPan => [];
+
     public abstract void Dispose();
 }
 

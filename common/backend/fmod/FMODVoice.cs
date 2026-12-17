@@ -298,6 +298,8 @@ sealed unsafe class FMODVoice : VAVoice
 
     internal override float[] EQCrossovers => [.. GetCrossovers(eq), .. GetCrossovers(sendEQ)];
 
+    internal override float[] ReverbPan => sendEffect != null && backend.IsInitialised ? sendEffect.PanParams : [];
+
     float[] GetCrossovers(FMOD.DSP dsp)
     {
         if (!dsp.hasHandle() || !backend.IsInitialised)

@@ -46,6 +46,9 @@ public partial class VAWorld
     // The EQ crossovers of a player's most recent voice: muffling low, muffling high, send low, send high (-1 for an EQ it doesn't have), or empty when the backend doesn't report them (only FMOD does). For tests
     public static float[] GetVoiceEQCrossovers(Node player) => (player as VAPlayer)?.LastVoice?.EQCrossovers ?? [];
 
+    // The pan of the reverb effect a player's most recent voice sends to: pan mode, 2D stereo mode, direction and extent in degrees, or empty when it isn't panned or the backend doesn't report it (only FMOD does). For tests
+    public static float[] GetVoiceReverbPan(Node player) => (player as VAPlayer)?.LastVoice?.ReverbPan ?? [];
+
     // The backend's settings are global, so the last VAWorld to enter the tree pushes all of its own
     void ApplyBackendSettings()
     {
