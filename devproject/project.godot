@@ -25,7 +25,3 @@ enabled=PackedStringArray("res://addons/vaudio-godot-mono-2d/plugin.cfg")
 [rendering]
 
 textures/vram_compression/import_etc2_astc=true
-
-[audio]
-
-vaudio/backend="FMOD"

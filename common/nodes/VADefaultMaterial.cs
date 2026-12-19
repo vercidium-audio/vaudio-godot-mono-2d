@@ -118,17 +118,7 @@ public partial class VADefaultMaterial : Node
 
             _materialType = value;
 
-            // Switching to a new material type: reset all properties to that material's own defaults
-            var defaults = GetMaterialDefaults(value);
-
-            _AbsorptionLF = defaults.AbsorptionLF;
-            _AbsorptionHF = defaults.AbsorptionHF;
-            _Scattering = defaults.Scattering;
-            _TransmissionLF = defaults.TransmissionLF;
-            _TransmissionHF = defaults.TransmissionHF;
-            _FlatTransmissionLF = defaults.FlatTransmissionLF;
-            _FlatTransmissionHF = defaults.FlatTransmissionHF;
-            _DebugColor = defaults.Color;
+            ResetToMaterialDefaults();
 
             if (vercidiumAudio != null)
             {
@@ -149,14 +139,55 @@ public partial class VADefaultMaterial : Node
         }
     }
 
-    float _AbsorptionLF = 0.05f;
-    float _AbsorptionHF = 0.02f;
-    float _Scattering = 0.01f;
-    float _TransmissionLF = 0.1f;
-    float _TransmissionHF = 0.05f;
-    float _FlatTransmissionLF = 0.1f;
-    float _FlatTransmissionHF = 0.25f;
-    Color _DebugColor = new(1, 1, 1);
+    // Godot doesn't save properties that equal these initial values, and loading MaterialType would then reset them to that material's defaults. So they're invalid on purpose, and the constructor sets the real values
+    float _AbsorptionLF = -1;
+    float _AbsorptionHF = -1;
+    float _Scattering = -1;
+    float _TransmissionLF = -1;
+    float _TransmissionHF = -1;
+    float _FlatTransmissionLF = -1;
+    float _FlatTransmissionHF = -1;
+    Color _DebugColor = new(-1, -1, -1);
+
+    public VADefaultMaterial() => ResetToMaterialDefaults();
+
+    // Sets this node's properties to the built-in values of its MaterialType
+    void ResetToMaterialDefaults()
+    {
+        var defaults = GetMaterialDefaults(_materialType);
+
+        _AbsorptionLF = defaults.AbsorptionLF;
+        _AbsorptionHF = defaults.AbsorptionHF;
+        _Scattering = defaults.Scattering;
+        _TransmissionLF = defaults.TransmissionLF;
+        _TransmissionHF = defaults.TransmissionHF;
+        _FlatTransmissionLF = defaults.FlatTransmissionLF;
+        _FlatTransmissionHF = defaults.FlatTransmissionHF;
+        _DebugColor = defaults.Color;
+    }
+
+    // The inspector's revert button goes back to the material's built-in values, not the invalid initial values above
+    public override bool _PropertyCanRevert(StringName property) => GetRevertValue(property).VariantType != Variant.Type.Nil;
+
+    public override Variant _PropertyGetRevert(StringName property) => GetRevertValue(property);
+
+    Variant GetRevertValue(string property)
+    {
+        var defaults = GetMaterialDefaults(_materialType);
+
+        return property switch
+        {
+            nameof(AbsorptionLF) => defaults.AbsorptionLF,
+            nameof(AbsorptionHF) => defaults.AbsorptionHF,
+            nameof(Scattering) => defaults.Scattering,
+            nameof(TransmissionLF) => defaults.TransmissionLF,
+            nameof(TransmissionHF) => defaults.TransmissionHF,
+            nameof(FlatTransmissionLF) => defaults.FlatTransmissionLF,
+            nameof(FlatTransmissionHF) => defaults.FlatTransmissionHF,
+            nameof(DebugColor) => defaults.Color,
+            _ => default,
+        };
+    }
 
     /// <summary>
     /// Percentage of low-frequency energy that is lost on each bounce

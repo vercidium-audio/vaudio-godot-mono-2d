@@ -3,13 +3,14 @@
 [ext_resource type="AudioStream" uid="uid://d4fvu80hwmt" path="res://audio/speech.ogg" id="1_speech"]
 [ext_resource type="Script" uid="uid://cooyfx667l076" path="res://test_controller.gd" id="2_controller"]
 [ext_resource type="Script" uid="uid://b147m3xn0gc1e" path="res://addons/vaudio-godot-mono-2d/world/VAWorld.cs" id="3_world"]
+[ext_resource type="Script" uid="uid://dt7vjin680gmm" path="res://addons/vaudio-godot-mono-2d/common/nodes/VADefaultMaterial.cs" id="4_buypi"]
 [ext_resource type="Script" uid="uid://be5r7gyrxter0" path="res://addons/vaudio-godot-mono-2d/common/nodes/VACustomMaterial.cs" id="4_custommaterial"]
 [ext_resource type="Script" uid="uid://bmroyop5t2dy4" path="res://addons/vaudio-godot-mono-2d/common/nodes/VAListener.cs" id="5_listener"]
 [ext_resource type="Script" uid="uid://c0c2q7ey6f6t7" path="res://addons/vaudio-godot-mono-2d/common/nodes/VASource.cs" id="6_source"]
 [ext_resource type="Script" uid="uid://dfhto554jmm0g" path="res://addons/vaudio-godot-mono-2d/nodes/VAVisualisation.cs" id="7_visualisation"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
-size = Vector2(40, 360)
+size = Vector2(40, 644)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_1"]
 radius = 60.0
@@ -33,16 +34,44 @@ script = ExtResource("3_world")
 Size = Vector2(1120, 620)
 MetersPerUnit = 0.1001
 OcclusionRaysLoseEnergyFromWorldBounds = true
+SyncViewport = false
 
 [node name="Carpet" type="Node" parent="VAWorld" unique_id=361924019]
 script = ExtResource("4_custommaterial")
 AbsorptionLF = 0.4
 AbsorptionHF = 0.6
+Scattering = 0.0
+
+[node name="Air" type="Node" parent="VAWorld" unique_id=195666325]
+script = ExtResource("4_buypi")
+MaterialType = 0
+AbsorptionLF = 0.05
+AbsorptionHF = 0.1
+Scattering = 0.0
+TransmissionLF = 1.0
+TransmissionHF = 1.0
+FlatTransmissionLF = 0.0
+FlatTransmissionHF = 0.0
+DebugColor = Color(1, 1, 1, 1)
+metadata/_custom_type_script = "uid://dt7vjin680gmm"
+
+[node name="Brick" type="Node" parent="VAWorld" unique_id=117770409]
+script = ExtResource("4_buypi")
+MaterialType = 1
+AbsorptionLF = 0.05
+AbsorptionHF = 0.1
+Scattering = 0.0
+TransmissionLF = 8.0001
+TransmissionHF = 1.0001
+FlatTransmissionLF = 0.1
+FlatTransmissionHF = 0.25
+DebugColor = Color(0.37254903, 0.23137255, 0.14117648, 1)
+metadata/_custom_type_script = "uid://dt7vjin680gmm"
 
 [node name="Listener" type="Node2D" parent="." unique_id=1674027138]
 position = Vector2(-400, 0)
 script = ExtResource("5_listener")
-AffectsGroupedReverb = false
+HasRelativeReverb = true
 OcclusionRayCount = 1024
 OcclusionBounceCount = 8
 PermeationRayCount = 256
@@ -50,11 +79,15 @@ PermeationBounceCount = 4
 ScatteringSeed = 1765728616
 
 [node name="VASource" type="Node2D" parent="." unique_id=960402948]
-position = Vector2(372, -1)
+position = Vector2(-452, 193)
 script = ExtResource("6_source")
 ReverbRayCount = 64
 ReverbBounceCount = 64
+OcclusionEnergyCap = 1.0
+PermeationEnergyCap = 1.0
 ScatteringSeed = 1303946308
+ReferenceDistance = 100.0
+RolloffFactor = 0.3
 Looping = true
 Streams = [ExtResource("1_speech")]
 Autoplay = true
@@ -62,32 +95,35 @@ Autoplay = true
 [node name="VAVisualisation" type="Node2D" parent="VASource" unique_id=1655218201]
 script = ExtResource("7_visualisation")
 
-[node name="BrickWall" type="StaticBody2D" parent="." unique_id=2074917618]
-position = Vector2(200, 0)
+[node name="BrickWall2" type="StaticBody2D" parent="." unique_id=613782399]
+position = Vector2(258, -237)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BrickWall" unique_id=884142586]
-position = Vector2(-18, 3)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BrickWall2" unique_id=109993729]
+position = Vector2(-108, 153.99998)
 scale = Vector2(0.3, 1)
 shape = SubResource("RectangleShape2D_1")
+debug_color = Color(0.8461433, 0.37624523, 0.08159543, 0.41960785)
 metadata/vercidium_audio_material = "brick"
 
-[node name="BrickWallRight" type="StaticBody2D" parent="." unique_id=450431943]
-position = Vector2(200, 0)
+[node name="BrickWall" type="StaticBody2D" parent="." unique_id=2074917618]
+position = Vector2(-98, -445)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BrickWallRight" unique_id=1110528936]
-position = Vector2(351, 0)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BrickWall" unique_id=884142586]
+position = Vector2(42.000023, 446)
+scale = Vector2(0.3, 1)
 shape = SubResource("RectangleShape2D_1")
+debug_color = Color(0.8461433, 0.37624523, 0.08159543, 0.41960785)
 metadata/vercidium_audio_material = "brick"
 
 [node name="MetalCircle" type="StaticBody2D" parent="." unique_id=1011598670]
-position = Vector2(-150, -150)
+position = Vector2(-311, -157)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="MetalCircle" unique_id=94147175]
 shape = SubResource("CircleShape2D_1")
 metadata/vercidium_audio_material = "metal"
 
 [node name="GlassCapsule" type="StaticBody2D" parent="." unique_id=663115430]
-position = Vector2(-150, 150)
+position = Vector2(-439, -118)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="GlassCapsule" unique_id=929360798]
 shape = SubResource("CapsuleShape2D_1")
@@ -97,24 +133,8 @@ metadata/vercidium_audio_material = "glass"
 position = Vector2(0, -250)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ConcreteSegment" unique_id=1787751455]
+position = Vector2(-266, -1)
 shape = SubResource("SegmentShape2D_1")
-metadata/vercidium_audio_material = "concrete"
-
-[node name="WoodPlank" type="Polygon2D" parent="." unique_id=1328920357]
-position = Vector2(400, -180)
-color = Color(0.55, 0.36, 0.2, 1)
-polygon = PackedVector2Array(-150, -10, 150, -10, 150, 10, -150, 10)
-metadata/vercidium_audio_material = "woodindoor"
-
-[node name="CarpetPlank" type="Polygon2D" parent="." unique_id=662708200]
-position = Vector2(400, 180)
-color = Color(0.6, 0.2, 0.25, 1)
-polygon = PackedVector2Array(-150, -10, 150, -10, 150, 10, -150, 10)
-metadata/vercidium_audio_material = "carpet"
-
-[node name="ConcreteFloor" type="Line2D" parent="." unique_id=1516841458]
-points = PackedVector2Array(-540, 200, -540, 290, 540, 290)
-default_color = Color(0.6, 0.6, 0.6, 1)
 metadata/vercidium_audio_material = "concrete"
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=6642183]
