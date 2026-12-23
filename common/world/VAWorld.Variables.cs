@@ -23,7 +23,7 @@ public partial class VAWorld
     }
 
     public vaudio.World world;
-    public VAEmitter listener;
+    public VAListener listener;
 
     public VAReverbEffect listenerReverbEffect;
     internal List<VAGroupedReverbEffect> groupedReverbEffects = [];

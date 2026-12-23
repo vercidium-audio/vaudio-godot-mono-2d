@@ -9,6 +9,11 @@ public static partial class VAAudioBackend
         set => Backend?.SetListenerPosition(new Vector3(value.X, value.Y, 0));
     }
 
+    public static Vector2 ListenerVelocity
+    {
+        set => Backend?.SetListenerVelocity(new Vector3(value.X, value.Y, 0));
+    }
+
     public static float ListenerRotation
     {
         set

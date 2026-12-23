@@ -162,17 +162,23 @@ public sealed partial class FMODBackend : VAAudioBackendBase
     // FMOD's doppler uses a fixed speed of sound, in metres per second
     const float FMODSpeedOfSound = 340;
 
-    // FMOD has no speed of sound setting, so it's folded into the doppler scale: scaling every velocity by FMODSpeedOfSound / SpeedOfSound gives the same pitch shift as changing the speed of sound
+    // FMOD has no speed of sound setting, so it's folded into the doppler scale: scaling every velocity by FMODSpeedOfSound / SpeedOfSound gives the same pitch shift as changing the speed of sound. The velocities are scaled here rather than with FMOD's own doppler scale, which doesn't change the pitch of a sound until its position or velocity changes
+    internal FMOD.VECTOR ToFMODVelocity(Vector3 velocity) => ToFMOD(velocity * (DopplerScale * FMODSpeedOfSound / MathF.Max(0.0001f, SpeedOfSound)));
+
     void Apply3DSettings()
     {
-        float dopplerScale = DopplerScale * FMODSpeedOfSound / MathF.Max(0.0001f, SpeedOfSound);
         float unitsPerMetre = 1 / MathF.Max(0.0001f, MetersPerUnit);
 
-        Check(_system.set3DSettings(dopplerScale, unitsPerMetre, 1), "System::set3DSettings");
+        Check(_system.set3DSettings(1, unitsPerMetre, 1), "System::set3DSettings");
+
+        ApplyListener();
+
+        foreach (var voice in _voices)
+            voice.Apply3DAttributes();
     }
 
     FMOD.VECTOR _listenerPosition;
-    FMOD.VECTOR _listenerVelocity;
+    Vector3 _listenerVelocity;
     // FMOD rejects every listener update while these aren't unit length and perpendicular, and ApplyAllSettings sets the position first
     FMOD.VECTOR _listenerForward = new() { z = -1 };
     FMOD.VECTOR _listenerUp = new() { y = 1 };
@@ -185,7 +191,7 @@ public sealed partial class FMODBackend : VAAudioBackendBase
 
     protected override void ApplyListenerVelocity(Vector3 velocity)
     {
-        _listenerVelocity = ToFMOD(velocity);
+        _listenerVelocity = velocity;
         ApplyListener();
     }
 
@@ -196,7 +202,11 @@ public sealed partial class FMODBackend : VAAudioBackendBase
         ApplyListener();
     }
 
-    void ApplyListener() => Check(_system.set3DListenerAttributes(0, ref _listenerPosition, ref _listenerVelocity, ref _listenerForward, ref _listenerUp), "System::set3DListenerAttributes");
+    void ApplyListener()
+    {
+        var velocity = ToFMODVelocity(_listenerVelocity);
+        Check(_system.set3DListenerAttributes(0, ref _listenerPosition, ref velocity, ref _listenerForward, ref _listenerUp), "System::set3DListenerAttributes");
+    }
 
     internal static FMOD.VECTOR ToFMOD(Vector3 v) => new() { x = v.X, y = v.Y, z = v.Z };
 

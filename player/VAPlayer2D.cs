@@ -8,6 +8,7 @@ public partial class VAPlayer2D : VAPlayer
     float _maxDistance = 100;
     float _referenceDistance = 8;
     float _rolloffFactor = 1;
+    Vector2 _velocity;
 
     /// <summary>The max distance that the sound can be heard at. Also affected by the falloff model in <see cref="VAAudioBackend"/></summary>
     [Export]
@@ -33,12 +34,25 @@ public partial class VAPlayer2D : VAPlayer
         set => UpdateProperty(ref _rolloffFactor, value, (v, voice) => voice.SetRolloff(v));
     }
 
+    /// <summary>
+    /// How fast the listener is moving, in world units per second, for the doppler effect.<br/>
+    /// This does not move the listener, and is not calculated from its movement, so you must set it yourself.<br/>
+    /// See also <see cref="VAWorld.DopplerScale"/>
+    /// </summary>
+    [Export]
+    public Vector2 Velocity
+    {
+        get => _velocity;
+        set => UpdateProperty(ref _velocity, value, (v, voice) => voice.SetVelocity(v));
+    }
+
     protected override void ConfigureVoice(VAVoice voice)
     {
         voice.SetMaxDistance(MaxDistance);
         voice.SetReferenceDistance(ReferenceDistance);
         voice.SetRolloff(RolloffFactor);
         voice.SetPosition(GlobalPosition);
+        voice.SetVelocity(Velocity);
     }
 
     public override void _Process(double delta)

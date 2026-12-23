@@ -1,4 +1,4 @@
-// Human-created
+// AI-created
 
 using System.Runtime.CompilerServices;
 
@@ -52,8 +52,15 @@ public sealed partial class OpenALBackend : VAAudioBackendBase
 
     protected override void ApplyMasterVolume(float volume) => AL.Listenerf(AL.AL_GAIN, volume);
     protected override void ApplyDistanceModel(VADistanceModel model) => AL.DistanceModel((int)ToAL(model));
-    protected override void ApplyMetersPerUnit(float metersPerUnit) => AL.Listenerf(AL.AL_METERS_PER_UNIT, metersPerUnit);
-    protected override void ApplySpeedOfSound(float speedOfSound) => AL.SpeedOfSound(speedOfSound);
+    protected override void ApplyMetersPerUnit(float metersPerUnit)
+    {
+        AL.Listenerf(AL.AL_METERS_PER_UNIT, metersPerUnit);
+        ApplySpeedOfSound(SpeedOfSound);
+    }
+
+    // OpenAL's speed of sound is in world units per second, like the velocities it's compared to for doppler
+    protected override void ApplySpeedOfSound(float speedOfSound) => AL.SpeedOfSound(speedOfSound / MathF.Max(0.0001f, MetersPerUnit));
+
     protected override void ApplyDopplerScale(float scale) => AL.DopplerFactor(scale);
     protected override void ApplyListenerPosition(Vector3 position) => AL.Listenerfv(AL.AL_POSITION, [position.X, position.Y, position.Z]);
     protected override void ApplyListenerVelocity(Vector3 velocity) => AL.Listenerfv(AL.AL_VELOCITY, [velocity.X, velocity.Y, velocity.Z]);

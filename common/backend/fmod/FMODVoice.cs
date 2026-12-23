@@ -370,13 +370,14 @@ sealed unsafe class FMODVoice : VAVoice
         Call(channel.setMode(mode), "Channel::setMode");
     }
 
-    void Apply3DAttributes()
+    // Also called by the backend when the doppler scale or speed of sound changes, which scales the velocity
+    internal void Apply3DAttributes()
     {
         if (!HasChannel)
             return;
 
         var fmodPosition = FMODBackend.ToFMOD(position);
-        var fmodVelocity = FMODBackend.ToFMOD(velocity);
+        var fmodVelocity = backend.ToFMODVelocity(velocity);
         Call(channel.set3DAttributes(ref fmodPosition, ref fmodVelocity), "Channel::set3DAttributes");
     }
 

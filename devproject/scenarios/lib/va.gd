@@ -8,7 +8,7 @@ extends RefCounted
 const ACRONYMS := {"Lf": "LF", "Hf": "HF"}
 
 # Properties whose C# name isn't just the PascalCase native name
-const RENAMES := {"bounds_size": "Size"}
+const RENAMES := {"bounds_size": "Size", "color": "DebugColor"}
 
 static func csharp_name(property: String) -> String:
 	if RENAMES.has(property):
@@ -45,6 +45,10 @@ static func set_value(node: Object, property: String, value: Variant) -> void:
 		push_error("[devproject] %s has no property '%s'" % [node, name])
 		return
 	node.set(name, value)
+
+# What the inspector's revert button sets the property to, or null if the node doesn't override it
+static func revert_value(node: Object, property: String) -> Variant:
+	return node.property_get_revert(csharp_name(property))
 
 static func connect_signal(node: Object, signal_name: String, callable: Callable) -> void:
 	var name := csharp_name(signal_name)

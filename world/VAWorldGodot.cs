@@ -183,6 +183,7 @@ public partial class VAWorld
         {
             // Sync the OpenAL/FMOD listener to our main listener
             VAAudioBackend.ListenerPosition = listener.GlobalPosition;
+            VAAudioBackend.ListenerVelocity = listener.Velocity;
             VAAudioBackend.ListenerRotation = listener.GlobalRotation;
         }
 
