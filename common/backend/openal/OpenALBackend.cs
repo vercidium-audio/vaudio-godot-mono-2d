@@ -1,4 +1,4 @@
-// AI-created
+// Human-created
 
 using System.Runtime.CompilerServices;
 
@@ -58,7 +58,7 @@ public sealed partial class OpenALBackend : VAAudioBackendBase
         ApplySpeedOfSound(SpeedOfSound);
     }
 
-    // OpenAL's speed of sound is in world units per second, like the velocities it's compared to for doppler
+    // OpenAL's speed of sound is in world units per second 
     protected override void ApplySpeedOfSound(float speedOfSound) => AL.SpeedOfSound(speedOfSound / MathF.Max(0.0001f, MetersPerUnit));
 
     protected override void ApplyDopplerScale(float scale) => AL.DopplerFactor(scale);
