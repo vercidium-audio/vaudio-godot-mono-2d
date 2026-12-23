@@ -4,7 +4,7 @@ namespace vaudio_godot_mono;
 
 public partial class VAWorld
 {
-    // Resync a node's primitives after its material / propagate / flat-transmission metadata changed in the editor.
+    // Resync a node's primitives after its material / propagate / flat-transmission metadata changed, or a collision shape was disabled or enabled.
     // Ancestors may have changed, so walk up to the top-level scene node and resync the whole subtree from there.
     public void SyncPrimitive(Node node)
     {

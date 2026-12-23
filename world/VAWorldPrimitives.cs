@@ -31,7 +31,11 @@ public partial class VAWorld
             if (hasOwnMaterial || PassesPropagationFilter(node, propagateMode))
             {
                 if (node is CollisionShape2D collisionShape)
-                    CreateVAudioPrimitive(collisionShape, material);
+                {
+                    // Godot has no signal for this changing, so toggling it at runtime needs a SyncPrimitive call
+                    if (!collisionShape.Disabled)
+                        CreateVAudioPrimitive(collisionShape, material);
+                }
                 else if (node is Polygon2D polygon)
                     CreateVAudioPrimitive(polygon, material, useFlatTransmission);
                 else if (node is Line2D line)
